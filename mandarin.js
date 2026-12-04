@@ -9730,7 +9730,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		];
 
 		let currentTrackIndex = 0;
-		let isMusicPlaying = false; // Start with music OFF
+		let isMusicPlaying = true; // Start with music ON
 
 		// Play next track when current one ends
 		backgroundMusic.addEventListener('ended', () => {
@@ -9742,9 +9742,10 @@ document.addEventListener("DOMContentLoaded", () => {
 			backgroundMusic.play().catch(e => console.log('Next track play failed:', e));
 		});
 
-		// Set initial track
+		// Set initial track and start playing
 		if (musicPlaylist.length > 0) {
 			backgroundMusic.src = musicPlaylist[0];
+			backgroundMusic.play().catch(e => console.log('Music play failed:', e));
 		}
 
 		// Toggle background music
@@ -9768,11 +9769,11 @@ document.addEventListener("DOMContentLoaded", () => {
 		};
 
 		if (toggleMusicBtn) {
-			toggleMusicBtn.textContent = '🎵 Music Off'; // Initial state
+			toggleMusicBtn.textContent = '🎵 Music On'; // Initial state
 			toggleMusicBtn.addEventListener('click', toggleMusic);
 		}
 		if (toggleMusicBtnDesktop) {
-			toggleMusicBtnDesktop.textContent = '🎵 Music Off'; // Initial state
+			toggleMusicBtnDesktop.textContent = '🎵 Music On'; // Initial state
 			toggleMusicBtnDesktop.addEventListener('click', toggleMusic);
 		}
 	}
