@@ -728,16 +728,17 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     
     // Language button tracking with Vercel Analytics
+    // Queue va calls until the insights script defines window.va
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     const langButtons = document.querySelectorAll('.lang-btn');
     langButtons.forEach(button => {
         button.addEventListener('click', (e) => {
             const language = button.getAttribute('data-language');
             const href = button.getAttribute('data-href');
 
-            // Track language button click event using Vercel Analytics
-            if (window.va) {
-                window.va('event', { name: 'Singleplayer: ' + language, data: { type: 'language_selection' } });
-            }
+            // Track language button click event using Vercel Analytics.
+            // The event is sent with keepalive so it survives the page navigation below.
+            window.va('event', { name: 'language_selected', data: { language: language, mode: 'singleplayer' } });
 
             // Navigate to the game page
             if (href) {

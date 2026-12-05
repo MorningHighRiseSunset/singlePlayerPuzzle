@@ -7,7 +7,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
     <link rel="stylesheet" href="homeScreen.css">
-    <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
+    <!-- Vercel Analytics: language/button click events are tracked via custom events in homeScreen.js.
+         The insights script is intentionally not loaded on this page to avoid extra pageviews. -->
   </head>
   <body>
     <div class="home-container">
@@ -140,19 +141,19 @@
       <!-- Language Selection Screen (Hidden by default) -->
       <div class="language-buttons-container" id="languageScreen" style="display: none;">
         <button class="back-btn" id="backToMenuBtn">← Back</button>
-        <button class="lang-btn" data-language="english" data-href="game.html">
+        <button class="lang-btn" data-language="english" data-href="english">
           <img src="https://flagcdn.com/w40/us.png" alt="English" class="flag-image"> English
         </button>
-        <button class="lang-btn" data-language="french" data-href="french.html">
+        <button class="lang-btn" data-language="french" data-href="french">
           <img src="https://flagcdn.com/w40/fr.png" alt="French" class="flag-image"> French
         </button>
-        <button class="lang-btn" data-language="hindi" data-href="hindi.html">
+        <button class="lang-btn" data-language="hindi" data-href="hindi">
           <img src="https://flagcdn.com/w40/in.png" alt="Hindi" class="flag-image"> Hindi
         </button>
-        <button class="lang-btn" data-language="mandarin" data-href="mandarin.html">
+        <button class="lang-btn" data-language="mandarin" data-href="mandarin">
           <img src="https://flagcdn.com/w40/cn.png" alt="Mandarin" class="flag-image"> Mandarin
         </button>
-        <button class="lang-btn" data-language="spanish" data-href="spanish.html">
+        <button class="lang-btn" data-language="spanish" data-href="spanish">
           <img src="https://flagcdn.com/w40/es.png" alt="Spanish" class="flag-image"> Spanish
         </button>
       </div>

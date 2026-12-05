@@ -6120,6 +6120,7 @@ formedWords.forEach((wordInfo) => {
 			letterSelectionDialog.className = "letter-selection-dialog";
 			letterSelectionDialog.innerHTML = `
 				<div class="dialog-content">
+					<button class="dialog-close" aria-label="Cancel">&times;</button>
 					<h3>Choose a letter for the blank tile</h3>
 					<div class="letter-grid">
 						${Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
@@ -6149,12 +6150,28 @@ formedWords.forEach((wordInfo) => {
 					z-index: 1000;
 				}
 				.dialog-content {
+					position: relative;
 					background: white;
 					padding: 20px;
 					border-radius: 10px;
 					box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
 					max-width: 400px;
 					width: 90%;
+				}
+				.dialog-close {
+					position: absolute;
+					top: 8px;
+					right: 10px;
+					background: none;
+					border: none;
+					font-size: 1.6em;
+					line-height: 1;
+					cursor: pointer;
+					color: #666;
+					padding: 4px;
+				}
+				.dialog-close:hover {
+					color: #000;
 				}
 				.letter-grid {
 					display: grid;
@@ -6182,6 +6199,29 @@ formedWords.forEach((wordInfo) => {
 			`;
 			document.head.appendChild(style);
 			document.body.appendChild(letterSelectionDialog);
+
+			// X button / backdrop click cancels - nothing is committed until a letter is chosen
+			const cancelDialog = () => {
+				letterSelectionDialog.remove();
+				if (fromBoard) {
+					// Return the tile to the rack as an unassigned blank
+					this.playerRack.push({
+						letter: "*",
+						value: 0,
+						score: 0,
+						id: tile.id,
+						isBlank: true,
+						originalLetter: "*"
+					});
+					this.renderRack();
+				}
+				this.showAIGhostIfPlayerMoveValid();
+			};
+			const dialogCloseBtn = letterSelectionDialog.querySelector(".dialog-close");
+			if (dialogCloseBtn) dialogCloseBtn.addEventListener("click", cancelDialog);
+			letterSelectionDialog.addEventListener("click", (e) => {
+				if (e.target === letterSelectionDialog) cancelDialog();
+			});
 
 			// Handle letter selection
 			const buttons = letterSelectionDialog.querySelectorAll(".letter-choice");

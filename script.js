@@ -6105,6 +6105,7 @@ formedWords.forEach((wordInfo) => {
 			letterSelectionDialog.className = "letter-selection-dialog";
 			letterSelectionDialog.innerHTML = `
 				<div class="dialog-content">
+					<button class="dialog-close" aria-label="Cancel">&times;</button>
 					<h3>Choose a letter for the blank tile</h3>
 					<div class="letter-grid">
 						${Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
@@ -6134,12 +6135,28 @@ formedWords.forEach((wordInfo) => {
 					z-index: 1000;
 				}
 				.dialog-content {
+					position: relative;
 					background: white;
 					padding: 20px;
 					border-radius: 10px;
 					box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
 					max-width: 400px;
 					width: 90%;
+				}
+				.dialog-close {
+					position: absolute;
+					top: 8px;
+					right: 10px;
+					background: none;
+					border: none;
+					font-size: 1.6em;
+					line-height: 1;
+					cursor: pointer;
+					color: #666;
+					padding: 4px;
+				}
+				.dialog-close:hover {
+					color: #000;
 				}
 				.letter-grid {
 					display: grid;
@@ -6167,6 +6184,29 @@ formedWords.forEach((wordInfo) => {
 			`;
 			document.head.appendChild(style);
 			document.body.appendChild(letterSelectionDialog);
+
+			// X button / backdrop click cancels - nothing is committed until a letter is chosen
+			const cancelDialog = () => {
+				letterSelectionDialog.remove();
+				if (fromBoard) {
+					// Return the tile to the rack as an unassigned blank
+					this.playerRack.push({
+						letter: "*",
+						value: 0,
+						score: 0,
+						id: tile.id,
+						isBlank: true,
+						originalLetter: "*"
+					});
+					this.renderRack();
+				}
+				this.showAIGhostIfPlayerMoveValid();
+			};
+			const dialogCloseBtn = letterSelectionDialog.querySelector(".dialog-close");
+			if (dialogCloseBtn) dialogCloseBtn.addEventListener("click", cancelDialog);
+			letterSelectionDialog.addEventListener("click", (e) => {
+				if (e.target === letterSelectionDialog) cancelDialog();
+			});
 
 			// Handle letter selection
 			const buttons = letterSelectionDialog.querySelectorAll(".letter-choice");
@@ -10463,22 +10503,34 @@ document.addEventListener("DOMContentLoaded", () => {
 		];
 
 		let currentTrackIndex = 0;
-		let isMusicPlaying = true; // Start with music ON
+		let isMusicPlaying = false; // Music starts OFF - enabled via the toggle button
+
+		const playTrack = (index) => {
+			currentTrackIndex = (index + musicPlaylist.length) % musicPlaylist.length;
+			backgroundMusic.src = musicPlaylist[currentTrackIndex];
+			backgroundMusic.play().catch(e => console.log('Music play failed:', e));
+		};
+
+		// Skip unloadable tracks so a bad file can't stall the playlist
+		let consecutiveErrors = 0;
+		backgroundMusic.addEventListener('playing', () => { consecutiveErrors = 0; });
+		backgroundMusic.addEventListener('error', () => {
+			if (!isMusicPlaying) return;
+			if (++consecutiveErrors >= musicPlaylist.length) {
+				isMusicPlaying = false;
+				return;
+			}
+			playTrack(currentTrackIndex + 1);
+		});
 
 		// Play next track when current one ends
 		backgroundMusic.addEventListener('ended', () => {
-			if (!isMusicPlaying) return;
-
-			// Move to next track, loop back to start after last track
-			currentTrackIndex = (currentTrackIndex + 1) % musicPlaylist.length;
-			backgroundMusic.src = musicPlaylist[currentTrackIndex];
-			backgroundMusic.play().catch(e => console.log('Next track play failed:', e));
+			if (isMusicPlaying) playTrack(currentTrackIndex + 1);
 		});
 
-		// Set initial track and start playing
+		// Preload the first track, but do NOT autoplay
 		if (musicPlaylist.length > 0) {
 			backgroundMusic.src = musicPlaylist[0];
-			backgroundMusic.play().catch(e => console.log('Music play failed:', e));
 		}
 
 		// Toggle background music
@@ -10493,8 +10545,12 @@ document.addEventListener("DOMContentLoaded", () => {
 					if (toggleMusicBtn) toggleMusicBtn.textContent = '🎵 Music Off';
 					if (toggleMusicBtnDesktop) toggleMusicBtnDesktop.textContent = '🎵 Music Off';
 				} else {
-					backgroundMusic.play().catch(e => console.log('Music play failed:', e));
 					isMusicPlaying = true;
+					if (!backgroundMusic.src && musicPlaylist.length > 0) {
+						playTrack(currentTrackIndex);
+					} else {
+						backgroundMusic.play().catch(e => console.log('Music play failed:', e));
+					}
 					if (toggleMusicBtn) toggleMusicBtn.textContent = '🎵 Music On';
 					if (toggleMusicBtnDesktop) toggleMusicBtnDesktop.textContent = '🎵 Music On';
 				}
@@ -10502,11 +10558,11 @@ document.addEventListener("DOMContentLoaded", () => {
 		};
 
 		if (toggleMusicBtn) {
-			toggleMusicBtn.textContent = '🎵 Music On'; // Initial state
+			toggleMusicBtn.textContent = '🎵 Music Off'; // Initial state - music starts off
 			toggleMusicBtn.addEventListener('click', toggleMusic);
 		}
 		if (toggleMusicBtnDesktop) {
-			toggleMusicBtnDesktop.textContent = '🎵 Music On'; // Initial state
+			toggleMusicBtnDesktop.textContent = '🎵 Music Off'; // Initial state - music starts off
 			toggleMusicBtnDesktop.addEventListener('click', toggleMusic);
 		}
 	}
