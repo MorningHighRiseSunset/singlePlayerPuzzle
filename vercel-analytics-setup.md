@@ -7,6 +7,8 @@
 npm install @vercel/analytics
 ```
 
+**Status:** ✅ Installed (@vercel/analytics version 2.0.1)
+
 ### 2. Add the Analytics Script to HTML
 For vanilla JavaScript/HTML projects, add this script before the closing `</body>` tag:
 
@@ -18,6 +20,16 @@ For vanilla JavaScript/HTML projects, add this script before the closing `</body
 <script defer src="/_vercel/insights/script.js"></script>
 </body>
 ```
+
+**Status:** ✅ Configured in all HTML pages:
+- index.html
+- english.html
+- french.html
+- spanish.html
+- hindi.html
+- mandarin.html
+- game-multiplayer.html
+- how-to-play.html
 
 ### 3. Track Custom Events in JavaScript
 ```javascript
